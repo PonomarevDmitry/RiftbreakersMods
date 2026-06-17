@@ -221,6 +221,33 @@ RegisterGlobalEventHandler("OperateActionMapperRequest", function(evt)
             return
         end
 
+        local childrenList = EntityService:GetChildren( entity, false )
+
+        for childResource in Iter( childrenList ) do
+
+            if ( EntityService:HasComponent( childResource, "ResourceComponent" ) ) then
+
+                local resourceComponent = EntityService:GetComponent( childResource, "ResourceComponent" )
+
+                local resourceComponentRef = reflection_helper( resourceComponent )
+
+                if ( resourceComponentRef.type ~= nil and resourceComponentRef.type.resource ~= nil and resourceComponentRef.type.resource.id ~= nil ) then
+
+                    local childResourceId = resourceComponentRef.type.resource.id or ""
+
+                    if ( childResourceId == resourceName ) then
+                        
+                        local position = EntityService:GetPosition( childResource )
+
+                        if ( FindService:IsGridMarkedWithLayer( position, "OwnerLayerComponent" ) ) then
+
+                            return
+                        end                        
+                    end
+                end
+            end
+        end
+
 
 
         local oldValue = storeResourceVents[resourceName] or 0
